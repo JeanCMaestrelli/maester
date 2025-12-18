@@ -12,6 +12,9 @@
             <option value="" disabled>Selecione o tipo</option>
             <option value="RG">RG</option>
             <option value="CPF">CPF</option>
+            <option value="CNH-FRENTE">CNH-Frente</option>
+            <option value="CNH-VERSO">CNH-Verso</option>
+            <option value="RESERVISTA">Reservista</option>
             <option value="COMPROVANTE">Comprovante de Residência</option>
           </select>
           <label>Tipo de Documento</label>
@@ -138,20 +141,21 @@ export default {
       });
     },
 
-    resetarCampos() {
+    resetarCampos() 
+    {
         this.tipoSelecionado = "";
         this.preview = null;
         this.base64 = null;
 
-        // limpa o input file
+        // limpa input file real
         const fileInput = document.querySelector("#modalUploadImagem input[type='file']");
         if (fileInput) fileInput.value = "";
 
-        // limpa o file-path
+        // limpa o campo visível do Materialize
         const filePath = document.querySelector("#modalUploadImagem .file-path");
         if (filePath) filePath.value = "";
 
-        // reinicializa o select
+        // reinicializa selects e labels
         this.$nextTick(() => {
             M.FormSelect.init(document.querySelectorAll("select"));
             M.updateTextFields();
@@ -161,15 +165,17 @@ export default {
 
   
   mounted() {
+
     const modal = document.getElementById("modalUploadImagem");
 
     M.Modal.init(modal, {
-    onOpenEnd: () => this.initMaterialize(),
-    onCloseEnd: () => this.resetarCampos()
-  });
+        onOpenEnd: () => this.initMaterialize(),
+        onCloseEnd: () => this.resetarCampos()
+    });
 
 
     this.initMaterialize();
+
   }
 };
 </script>

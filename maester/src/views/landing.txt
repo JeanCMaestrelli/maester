@@ -102,9 +102,7 @@
 
           <br>
 
-          <button class="btn waves-effect waves-light right" type="submit">
-            Salvar
-          </button>
+          <button class="btn waves-effect waves-light right" type="submit">Salvar</button>
 
           <br /><br />
         </form>
@@ -118,57 +116,60 @@
         <div class="divider" style="height: 10px; width: 95%; margin: auto;"></div>
         <br>
 
-        <form @submit.prevent="salvarEdicao">
-          <!-- Dados principais -->
-          <div class="input-field">
-            <input v-model="edicao.nome" type="text" required />
-            <label class="active">Nome Completo</label>
-          </div>
+        <form id="formEdicao" @submit.prevent="salvarEdicao">
+          <div class="row">
+              <!-- Dados principais -->
+              <div class="input-field col s12">
+                <input v-model="edicao.nome" type="text" required />
+                <label class="active">Nome Completo</label>
+              </div>
 
-          <div class="input-field">
-            <input v-model="edicao.rg" v-mask="'00.000.000-0'" type="text" required />
-            <label class="active">RG</label>
-          </div>
+              <div class="input-field col s12 m4 l4">
+                <input v-model="edicao.rg" v-mask="'00.000.000-0'" type="text" required />
+                <label class="active">RG</label>
+              </div>
 
-          <div class="input-field">
-            <input
-              v-model="edicao.cpf"
-              v-mask="'000.000.000-00'"
-              type="text"
-              required
-            />
-            <label class="active">CPF</label>
-          </div>
+              <div class="input-field col s12 m4 l4">
+                <input
+                  v-model="edicao.cpf"
+                  v-mask="'000.000.000-00'"
+                  type="text"
+                  required
+                />
+                <label class="active">CPF</label>
+              </div>
 
-          <div class="input-field">
-            <input v-model="edicao.endereco" type="text" required />
-            <label class="active">Endereço</label>
-          </div>
+              <div class="input-field col s12 m4 l4">
+                <input v-model="edicao.dataNascimento" type="date" required />
+                <label class="active">Data de Nascimento</label>
+              </div>
 
-          <div class="input-field">
-            <input v-model="edicao.complemento" type="text" />
-            <label class="active">Complemento</label>
-          </div>
+              <div class="input-field col s12">
+                <input v-model="edicao.endereco" type="text" required />
+                <label class="active">Endereço</label>
+              </div>
 
-          <div class="input-field">
-            <input v-model="edicao.dataNascimento" type="date" required />
-            <label class="active">Data de Nascimento</label>
-          </div>
+              <div class="input-field col s12">
+                <input v-model="edicao.complemento" type="text" />
+                <label class="active">Complemento</label>
+              </div>
 
-          <div class="input-field">
-            <input v-model="edicao.email" type="email" required />
-            <label class="active">Email</label>
-          </div>
+              <div class="input-field col s12 m8 l8">
+                <input v-model="edicao.email" type="email" required />
+                <label class="active">Email</label>
+              </div>
 
-          <div class="input-field">
-            <input
-              v-model="edicao.celular"
-              v-mask="'+55 (00) 00000-0000'"
-              type="tel"
-              required
-            />
-            <label class="active">Celular</label>
+              <div class="input-field col s12 m4 l4">
+                <input
+                  v-model="edicao.celular"
+                  v-mask="'+55 (00) 00000-0000'"
+                  type="tel"
+                  required
+                />
+                <label class="active">Celular</label>
+              </div>
           </div>
+          
 
           <br>
 
@@ -461,48 +462,6 @@ export default {
     }
   },
   methods: {
-    
-    // ---------- IMAGENS ----------
-    onFileChange(event, tipo) {
-      const file = event.target.files[0];
-      if (!file || !this.edicao.id) return;
-
-      const reader = new FileReader();
-
-      reader.onload = () => {
-        const base64 = reader.result; // data:image/jpeg;base64,...
-        this.uploadImagem(tipo, base64);
-      };
-
-      reader.readAsDataURL(file);
-    },
-    async uploadImagem(tipo, base64) {
-
-      api.loadingOn();
-      try {
-        const payload = {
-          cadastroId: this.edicao.id,
-          tipo,
-          base64
-        };
-
-        const response = await api.post("imagens", payload);
-
-        if (!response.data.isOk) {
-          M.toast({ html: response.data.error || "Erro ao enviar imagem", classes: "red" });
-          return;
-        }
-
-        M.toast({ html: "Imagem enviada com sucesso", classes: "green" });
-        await this.buscarImagens();
-        this.limparFileFields();
-      } catch (err) {
-        console.error(err);
-        M.toast({ html: "Erro ao enviar imagem", classes: "red" });
-      }
-      api.loadingOff();
-
-    },
     async buscarImagens() {
       if (!this.edicao.id) {
         this.imagens = [];
@@ -554,10 +513,6 @@ export default {
 
       const modal = M.Modal.getInstance(document.getElementById("modalImagem"));
       modal.open();
-    },
-    limparFileFields() {
-      const paths = document.querySelectorAll(".file-path");
-      paths.forEach((p) => (p.value = ""));
     },
     async excluirImagem(id) {
       if (!confirm("Deseja realmente excluir esta imagem?")) {
@@ -827,7 +782,10 @@ export default {
     },
 
     initMaterializeBase() {
-      M.Modal.init(document.querySelectorAll(".modal"));
+      // Inicializa apenas as modais do Landing
+
+    const modaisLanding = document.querySelectorAll("#modalCadastro, #modalEdicao, #modalImagem");
+    M.Modal.init(modaisLanding);
       this.initMaterializeForm();
 
       const container = document.getElementById("container-inner");
@@ -836,6 +794,7 @@ export default {
       }
 
       M.Tooltip.init(document.querySelectorAll(".tooltipped"));
+      
     },
 
     destroyScrollListener() {

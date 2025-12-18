@@ -24,11 +24,7 @@
 
     <!-- Cards filtrados e paginados -->
     <div class="row">
-      <div
-        class="col s12 m6 l4"
-        v-for="(item, index) in cadastrosVisiveis"
-        :key="item.id || index"
-      >
+      <div class="col s12 m6 l4" v-for="(item, index) in cadastrosVisiveis" :key="item.id || index">
         <div class="card z-depth-1 hoverable">
           <div class="card-content">
             <span
@@ -102,9 +98,7 @@
 
           <br>
 
-          <button class="btn waves-effect waves-light right" type="submit">
-            Salvar
-          </button>
+          <button class="btn waves-effect waves-light right" type="submit">Salvar</button>
 
           <br /><br />
         </form>
@@ -113,254 +107,249 @@
 
     <!-- Modal Edição -->
     <div id="modalEdicao" class="modal modal-fixed-footer">
-      <div class="modal-content">
-        <h5 class="center">Editar Dados do Cadastro</h5>
-        <div class="divider" style="height: 10px; width: 95%; margin: auto;"></div>
-        <br>
+      <div class="modal-content modal-edicao-content">
 
-        <form @submit.prevent="salvarEdicao">
-          <!-- Dados principais -->
-          <div class="input-field">
-            <input v-model="edicao.nome" type="text" required />
-            <label class="active">Nome Completo</label>
-          </div>
+        <div class="modal-edicao-header">
+          <h5 class="center">Editar Dados do Cadastro</h5>
+          <div class="divider"></div>
+        </div>
 
-          <div class="input-field">
-            <input v-model="edicao.rg" v-mask="'00.000.000-0'" type="text" required />
-            <label class="active">RG</label>
-          </div>
+        <div class="modal-edicao-body">
 
-          <div class="input-field">
-            <input
-              v-model="edicao.cpf"
-              v-mask="'000.000.000-00'"
-              type="text"
-              required
-            />
-            <label class="active">CPF</label>
-          </div>
+          <form id="formEdicao" @submit.prevent="salvarEdicao">
+            <div class="row">
+                <!-- Dados principais -->
+                <div class="input-field col s12">
+                  <input v-model="edicao.nome" type="text" required />
+                  <label class="active">Nome Completo</label>
+                </div>
 
-          <div class="input-field">
-            <input v-model="edicao.endereco" type="text" required />
-            <label class="active">Endereço</label>
-          </div>
+                <div class="input-field col s12 m4 l4">
+                  <input v-model="edicao.rg" v-mask="'00.000.000-0'" type="text" required />
+                  <label class="active">RG</label>
+                </div>
 
-          <div class="input-field">
-            <input v-model="edicao.complemento" type="text" />
-            <label class="active">Complemento</label>
-          </div>
+                <div class="input-field col s12 m4 l4">
+                  <input
+                    v-model="edicao.cpf"
+                    v-mask="'000.000.000-00'"
+                    type="text"
+                    required
+                  />
+                  <label class="active">CPF</label>
+                </div>
 
-          <div class="input-field">
-            <input v-model="edicao.dataNascimento" type="date" required />
-            <label class="active">Data de Nascimento</label>
-          </div>
+                <div class="input-field col s12 m4 l4">
+                  <input v-model="edicao.dataNascimento" type="date" required />
+                  <label class="active">Data de Nascimento</label>
+                </div>
 
-          <div class="input-field">
-            <input v-model="edicao.email" type="email" required />
-            <label class="active">Email</label>
-          </div>
+                <div class="input-field col s12">
+                  <input v-model="edicao.endereco" type="text" required />
+                  <label class="active">Endereço</label>
+                </div>
 
-          <div class="input-field">
-            <input
-              v-model="edicao.celular"
-              v-mask="'+55 (00) 00000-0000'"
-              type="tel"
-              required
-            />
-            <label class="active">Celular</label>
-          </div>
+                <div class="input-field col s12">
+                  <input v-model="edicao.complemento" type="text" />
+                  <label class="active">Complemento</label>
+                </div>
 
-          <br>
+                <div class="input-field col s12 m8 l8">
+                  <input v-model="edicao.email" type="email" required />
+                  <label class="active">Email</label>
+                </div>
 
-          <!-- Imagens / Documentos -->
-        <h5 class="center">Documentos</h5>
-        <div class="divider" style="height: 10px; width: 95%; margin: auto;"></div>
-        <br>
-          <div class="document-chips">
+                <div class="input-field col s12 m4 l4">
+                  <input
+                    v-model="edicao.celular"
+                    v-mask="'+55 (00) 00000-0000'"
+                    type="tel"
+                    required
+                  />
+                  <label class="active">Celular</label>
+                </div>
+            </div>
+          
             
-            <div
-              v-for="img in imagens"
-              :key="img.id"
-              class="chip hoverable"
-            >
-              <i
-                class="material-icons left"
-                :class="{
-                  'blue-text': img.tipo === 'RG',
-                  'green-text': img.tipo === 'CPF',
-                  'orange-text': img.tipo === 'COMPROVANTE'
-                }"
-                @click="abrirModalImagem(img.arquivo, img.tipo)"
-                style="cursor:pointer"
-              >
-                image
-              </i>
+          <!-- Imagens / Documentos -->
+          <div class="row">
+            <div class="col s12">
 
-              {{ img.tipo }}
+              <h5 class="center">Documentos</h5>
+              <div class="divider" style="height: 10px; width: 95%; margin: auto;"></div>
+              <br>
+              <div class="document-chips">
+                
+                <div v-for="img in imagens" :key="img.id" class="chip hoverable">
+                  <i class="material-icons left" :class="{
+                      'blue-text': img.tipo === 'RG',
+                      'green-text': img.tipo === 'CPF',
+                      'orange-text': img.tipo === 'COMPROVANTE'
+                    }" @click="abrirModalImagem(img.arquivo, img.tipo)" style="cursor:pointer">image</i>
 
-              <!-- Botão excluir -->
-              <i
-                class="material-icons right red-text"
-                style="cursor:pointer"
-                @click.stop="excluirImagem(img.id)"
-              >
-                close
-              </i>
+                  {{ img.tipo }}
+
+                  <!-- Botão excluir -->
+                  <i
+                    class="material-icons right red-text"
+                    style="cursor:pointer"
+                    @click.stop="excluirImagem(img.id)"
+                  >
+                    close
+                  </i>
+                </div>
+              </div>
+
+              <br>
+
+              <div style="margin-top: 10px;">
+                <button type="button" class="btn blue" @click="abrirModalUpload">Upload de Documento</button>
+              </div>
+
             </div>
           </div>
-          <br>
-          <div style="margin-top: 10px;">
-            <button type="button" class="btn blue" @click="abrirModalUpload">
-              Upload de Documento
-            </button>
-          </div>
+          
 
-          <br>
+            <br>
 
-          <!-- Dependentes -->
-          <h5 class="center">Dependentes</h5>
-          <div class="divider" style="height: 10px; width: 95%; margin: auto;"></div>
-          <br>
-          <p>
-            <label>
-              <input type="checkbox" v-model="mostrarDependentes" />
-              <span>Possui Dependentes</span>
-            </label>
-          </p>
-
-          <br>
-
-          <div v-if="mostrarDependentes">
+            <!-- Dependentes -->
             <h5 class="center">Dependentes</h5>
             <div class="divider" style="height: 10px; width: 95%; margin: auto;"></div>
             <br>
+            <p>
+              <label>
+                <input type="checkbox" v-model="mostrarDependentes" />
+                <span>Possui Dependentes</span>
+              </label>
+            </p>
 
-            <div
-              v-for="(dep, i) in edicao.dependentes"
-              :key="dep.id || i"
-              class="card-panel grey lighten-4"
-            >
-              <div class="row valign-wrapper">
-                <div class="col s10">
-                  <h6>Dependente {{ i + 1 }}</h6>
-                </div>
-                <div class="col s2 right-align">
-                  <a
-                    class="btn-floating red waves-effect waves-light btn-small"
-                    @click="removerDependente(i)"
-                  >
-                    <i class="material-icons">close</i>
-                  </a>
-                </div>
-              </div>
+            <br>
 
-              <div class="input-field">
-                <input v-model="dep.nome" type="text" required />
-                <label class="active">Nome</label>
-              </div>
+            <div v-if="mostrarDependentes">
+              <h5 class="center">Dependentes</h5>
+              <div class="divider" style="height: 10px; width: 95%; margin: auto;"></div>
+              <br>
 
-              <div class="input-field">
-                <input
-                  v-model="dep.cpf"
-                  v-mask="'000.000.000-00'"
-                  type="text"
-                  required
-                />
-                <label class="active">CPF</label>
-              </div>
-
-              <div class="input-field">
-                <input v-model="dep.dataNascimento" type="date" required />
-                <label class="active">Data de Nascimento</label>
-              </div>
-
-              <div class="input-field">
-                <select v-model="dep.sexo">
-                  <option value="" disabled>Selecione</option>
-                  <option value="M">Masculino</option>
-                  <option value="F">Feminino</option>
-                </select>
-                <label>Sexo</label>
-              </div>
-
-              <div class="input-field">
-                <select v-model="dep.estadoCivil">
-                  <option value="" disabled>Selecione</option>
-                  <option value="C">Casado(a)</option>
-                  <option value="D">Desquitado(a)</option>
-                  <option value="I">Divorciado(a)</option>
-                  <option value="O">Outros</option>
-                  <option value="P">Separado(a)</option>
-                  <option value="S">Solteiro(a)</option>
-                  <option value="U">União Estável</option>
-                  <option value="V">Viúvo(a)</option>
-                </select>
-                <label>Estado Civil</label>
-              </div>
-
-              <div class="input-field">
-                <select v-model="dep.grauParentesco">
-                  <option value="" disabled>Selecione</option>
-                  <option value="1">Filho(a) sem deficiência</option>
-                  <option value="3">Filho(a) com deficiência</option>
-                  <option value="5">Cônjuge</option>
-                  <option value="6">Pai</option>
-                  <option value="7">Mãe</option>
-                  <option value="8">Sogro(a)</option>
-                  <option value="9">Outros</option>
-                  <option value="A">Avô(ó)</option>
-                  <option value="C">Companheiro(a)</option>
-                  <option value="D">Enteado(a)</option>
-                  <option value="E">Excluído</option>
-                  <option value="G">Ex-cônjuge</option>
-                  <option value="I">Irmã(o) Válido</option>
-                  <option value="N">Irmã(o) Inválido</option>
-                  <option value="P">Ex-companheiro(a)</option>
-                  <option value="S">Ex-sogro(a)</option>
-                  <option value="T">Neto(a)</option>
-                  <option value="X">Ex-enteado(a)</option>
-                  <option value="M">Menor pobre</option>
-                  <option value="B">Incapaz</option>
-                </select>
-                <label>Grau de Parentesco</label>
-              </div>
-            </div>
-
-            <div class="center-align" style="margin-top: 15px;">
-              <a
-                class="btn-floating green waves-effect waves-light btn-small"
-                @click="adicionarDependente"
+              <div
+                v-for="(dep, i) in edicao.dependentes"
+                :key="dep.id || i"
+                class="card-panel grey lighten-4"
               >
-                <i class="material-icons">add</i>
-              </a>
+                <div class="row valign-wrapper">
+                  <div class="col s10">
+                    <h6>Dependente {{ i + 1 }}</h6>
+                  </div>
+                  <div class="col s2 right-align">
+                    <a
+                      class="btn-floating red waves-effect waves-light btn-small"
+                      @click="removerDependente(i)"
+                    >
+                      <i class="material-icons">close</i>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="input-field">
+                  <input v-model="dep.nome" type="text" required />
+                  <label class="active">Nome</label>
+                </div>
+
+                <div class="input-field">
+                  <input
+                    v-model="dep.cpf"
+                    v-mask="'000.000.000-00'"
+                    type="text"
+                    required
+                  />
+                  <label class="active">CPF</label>
+                </div>
+
+                <div class="input-field">
+                  <input v-model="dep.dataNascimento" type="date" required />
+                  <label class="active">Data de Nascimento</label>
+                </div>
+
+                <div class="input-field">
+                  <select v-model="dep.sexo">
+                    <option value="" disabled>Selecione</option>
+                    <option value="M">Masculino</option>
+                    <option value="F">Feminino</option>
+                  </select>
+                  <label>Sexo</label>
+                </div>
+
+                <div class="input-field">
+                  <select v-model="dep.estadoCivil">
+                    <option value="" disabled>Selecione</option>
+                    <option value="C">Casado(a)</option>
+                    <option value="D">Desquitado(a)</option>
+                    <option value="I">Divorciado(a)</option>
+                    <option value="O">Outros</option>
+                    <option value="P">Separado(a)</option>
+                    <option value="S">Solteiro(a)</option>
+                    <option value="U">União Estável</option>
+                    <option value="V">Viúvo(a)</option>
+                  </select>
+                  <label>Estado Civil</label>
+                </div>
+
+                <div class="input-field">
+                  <select v-model="dep.grauParentesco">
+                    <option value="" disabled>Selecione</option>
+                    <option value="1">Filho(a) sem deficiência</option>
+                    <option value="3">Filho(a) com deficiência</option>
+                    <option value="5">Cônjuge</option>
+                    <option value="6">Pai</option>
+                    <option value="7">Mãe</option>
+                    <option value="8">Sogro(a)</option>
+                    <option value="9">Outros</option>
+                    <option value="A">Avô(ó)</option>
+                    <option value="C">Companheiro(a)</option>
+                    <option value="D">Enteado(a)</option>
+                    <option value="E">Excluído</option>
+                    <option value="G">Ex-cônjuge</option>
+                    <option value="I">Irmã(o) Válido</option>
+                    <option value="N">Irmã(o) Inválido</option>
+                    <option value="P">Ex-companheiro(a)</option>
+                    <option value="S">Ex-sogro(a)</option>
+                    <option value="T">Neto(a)</option>
+                    <option value="X">Ex-enteado(a)</option>
+                    <option value="M">Menor pobre</option>
+                    <option value="B">Incapaz</option>
+                  </select>
+                  <label>Grau de Parentesco</label>
+                </div>
+              </div>
+
+              <div class="center-align" style="margin-top: 15px;">
+                <a
+                  class="btn-floating green waves-effect waves-light btn-small"
+                  @click="adicionarDependente"
+                >
+                  <i class="material-icons">add</i>
+                </a>
+              </div>
             </div>
-          </div>
 
-          <br>
-          <div class="divider" style="height: 10px; width: 95%; margin: auto;"></div>
-          <br/>
+            <br>
+            <div class="divider" style="height: 10px; width: 95%; margin: auto;"></div>
+            <br/>
 
-          <p class="grey-text">
-            Cadastrado em: {{ $filters.formatarData(edicao.dataCadastro) }}
-          </p>
-          <p class="grey-text">
-            Respondido em: {{ $filters.formatarData(edicao.dataResposta) }}
-          </p>
+            <p class="grey-text">
+              Cadastrado em: {{ $filters.formatarData(edicao.dataCadastro) }}
+            </p>
+            <p class="grey-text">
+              Respondido em: {{ $filters.formatarData(edicao.dataResposta) }}
+            </p>
 
-        </form>
-      </div>
+          </form>
+        </div>
 
-      <div class="modal-footer">
-        <button
-          class="btn waves-effect waves-light blue"
-          type="submit"
-          form="formEdicao"
-        >
-          Atualizar
-        </button>
-  </div>
-
-    </div>
+        <div class="modal-footer">
+          <button class="btn waves-effect waves-light blue" type="submit" form="formEdicao">Atualizar</button>
+        </div>
+      </div>  <!-- modal-edicao-body -->
+    </div><!-- modal-content -->
 
     <!-- Modal de Imagem -->
     <div id="modalImagem" class="modal modal-imagem">
@@ -461,48 +450,7 @@ export default {
     }
   },
   methods: {
-    
-    // ---------- IMAGENS ----------
-    onFileChange(event, tipo) {
-      const file = event.target.files[0];
-      if (!file || !this.edicao.id) return;
 
-      const reader = new FileReader();
-
-      reader.onload = () => {
-        const base64 = reader.result; // data:image/jpeg;base64,...
-        this.uploadImagem(tipo, base64);
-      };
-
-      reader.readAsDataURL(file);
-    },
-    async uploadImagem(tipo, base64) {
-
-      api.loadingOn();
-      try {
-        const payload = {
-          cadastroId: this.edicao.id,
-          tipo,
-          base64
-        };
-
-        const response = await api.post("imagens", payload);
-
-        if (!response.data.isOk) {
-          M.toast({ html: response.data.error || "Erro ao enviar imagem", classes: "red" });
-          return;
-        }
-
-        M.toast({ html: "Imagem enviada com sucesso", classes: "green" });
-        await this.buscarImagens();
-        this.limparFileFields();
-      } catch (err) {
-        console.error(err);
-        M.toast({ html: "Erro ao enviar imagem", classes: "red" });
-      }
-      api.loadingOff();
-
-    },
     async buscarImagens() {
       if (!this.edicao.id) {
         this.imagens = [];
@@ -554,10 +502,6 @@ export default {
 
       const modal = M.Modal.getInstance(document.getElementById("modalImagem"));
       modal.open();
-    },
-    limparFileFields() {
-      const paths = document.querySelectorAll(".file-path");
-      paths.forEach((p) => (p.value = ""));
     },
     async excluirImagem(id) {
       if (!confirm("Deseja realmente excluir esta imagem?")) {
@@ -675,6 +619,8 @@ export default {
         modal.open();
 
         this.$nextTick(() => {
+          this.scrollModalEdicaoToTop();
+          this.monitorarScrollModalEdicao();
           this.initMaterializeForm();
         });
       } catch (error) {
@@ -827,15 +773,17 @@ export default {
     },
 
     initMaterializeBase() {
-      M.Modal.init(document.querySelectorAll(".modal"));
+
+      // Inicializa apenas as modais do Landing
+      const modaisLanding = document.querySelectorAll("#modalCadastro, #modalEdicao, #modalImagem");
+      M.Modal.init(modaisLanding);
       this.initMaterializeForm();
 
       const container = document.getElementById("container-inner");
       if (container) {
         container.addEventListener("scroll", this.handleScroll);
       }
-
-      M.Tooltip.init(document.querySelectorAll(".tooltipped"));
+      
     },
 
     destroyScrollListener() {
@@ -843,7 +791,29 @@ export default {
       if (container) {
         container.removeEventListener("scroll", this.handleScroll);
       }
+    },
+
+    scrollModalEdicaoToTop() {
+      const body = document.querySelector("#modalEdicao .modal-edicao-body");
+      if (body) body.scrollTop = 0;
+    },
+
+    monitorarScrollModalEdicao() {
+
+      const body = document.querySelector("#modalEdicao .modal-edicao-body");
+      const header = document.querySelector("#modalEdicao .modal-edicao-header");
+
+      if (!body || !header) return;
+
+      body.addEventListener("scroll", () => {
+        if (body.scrollTop > 5) {
+          header.classList.add("sombra");
+        } else {
+          header.classList.remove("sombra");
+        }
+      });
     }
+
   },
 
   async mounted() {
@@ -858,6 +828,52 @@ export default {
 </script>
 
 <style scoped>
+
+/* Sombra suave quando o usuário rolar */
+.modal-edicao-header.sombra {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.253);
+  transition: box-shadow .25s ease;
+}
+
+
+/* Impede scroll na modal inteira */
+#modalEdicao.modal {
+  overflow-y: hidden !important;
+}
+
+
+#modalEdicao .modal-content {
+  overflow-y: hidden !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Header fixo */
+.modal-edicao-header {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 20;
+  padding: 20px 24px 10px 24px;
+  border-bottom: 1px solid #ddd;
+}
+
+/* Apenas o body rola */
+.modal-edicao-body {
+  overflow-y: auto !important;
+  padding: 20px 24px;
+  flex: 1;
+  max-height: calc(90vh - 160px); /* ajuste fino */
+}
+
+.modal-edicao-header .divider {
+  height: 8px;
+  width: 95%;
+  margin: 10px auto 0 auto;
+}
+
 .chip i.right {
   margin-left: 8px;
   font-size: 18px;
