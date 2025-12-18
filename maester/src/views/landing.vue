@@ -363,10 +363,7 @@
         <h5 class="titulo-imagem">{{ tipoSelecionado }}</h5>
 
         <div class="imagem-container">
-          <img
-            :src="imagemSelecionada"
-            class="imagem-visualizacao z-depth-3"
-          />
+            <ImageViewer v-if="imagemSelecionada" :src="imagemSelecionada" :resetToken="viewerResetToken"/>
         </div>
 
       </div>
@@ -383,12 +380,15 @@ import M from "materialize-css";
 import { api } from "../service/apiservice.js";
 import IMask from "imask";
 import UploadImagem from "../components/UploadImagem.vue";
+import ImageViewer from "../components/ImageViewer.vue";
 
 
 export default {
   name: "Landing",
-  components: { Layout ,
-  UploadImagem
+  components: { 
+    Layout ,
+    UploadImagem,
+    ImageViewer
 },
 
   directives: {
@@ -424,7 +424,9 @@ export default {
       filtroRespondido: "",
       imagens: [],
       imagemSelecionada: null,
-      tipoSelecionado: ""
+      tipoSelecionado: "",
+      viewerResetToken: 0,
+
     };
   },
   computed: {
@@ -498,6 +500,7 @@ export default {
       }
 
       this.imagemSelecionada = `data:image/jpeg;base64,${base64}`;
+      this.viewerResetToken++;
       this.tipoSelecionado = tipo;
 
       const modal = M.Modal.getInstance(document.getElementById("modalImagem"));
@@ -812,7 +815,7 @@ export default {
           header.classList.remove("sombra");
         }
       });
-    }
+    },
 
   },
 
@@ -828,7 +831,7 @@ export default {
 </script>
 
 <style scoped>
-
+  
 /* Sombra suave quando o usuário rolar */
 .modal-edicao-header.sombra {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.253);
@@ -914,11 +917,6 @@ export default {
   font-size: 18px;
 }
 
-.responsive-img {
-  max-height: 150px;
-  object-fit: contain;
-}
-
 .header-fixed {
   position: sticky;
   top: 0;
@@ -972,17 +970,25 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  max-height: 75vh;
-  padding: 10px;
-  overflow: auto; /* scroll interno se necessário */
+  height: calc(90vh - 120px);
 }
+
 
 /* Imagem */
 .imagem-visualizacao {
-  max-width: 100%;
-  max-height: 75vh;
+   width: 420px; 
+  height: 520px;
+  object-fit: contain;
   border-radius: 12px;
-  transition: transform .3s ease;
+  background: #111;
+  padding: 12px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+  transition: transform .25s ease;
+  touch-action: none;
 }
+.imagem-visualizacao:hover {
+  transform: scale(1.03);
+}
+
 
 </style>
