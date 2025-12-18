@@ -362,7 +362,7 @@
 
         <h5 class="titulo-imagem">{{ tipoSelecionado }}</h5>
 
-        <div class="imagem-container">
+        <div class="imagem-container-landing">
             <ImageViewer v-if="imagemSelecionada" :src="imagemSelecionada" :resetToken="viewerResetToken"/>
         </div>
 
@@ -934,6 +934,7 @@ export default {
   border-radius: 12px;
   animation: fadeIn .25s ease-out;
   overflow: hidden !important;
+  width: 75%;
 }
 
 /* Conteúdo sem scroll externo */
@@ -966,7 +967,7 @@ export default {
 }
 
 /* Container da imagem */
-.imagem-container {
+.imagem-container-landing {
   display: flex;
   justify-content: center;
   align-items: center;

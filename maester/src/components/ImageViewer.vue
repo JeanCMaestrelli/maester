@@ -195,7 +195,7 @@ export default {
   position: relative;
   width: 100%;
   height: calc(90vh - 120px);
-  background: #111;
+  background: inherit;
   overflow: hidden;
 }
 
