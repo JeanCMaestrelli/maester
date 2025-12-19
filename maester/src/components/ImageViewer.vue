@@ -111,7 +111,6 @@ export default {
     },
 
     resetZoom() {
-        console.log("reset ....")
       this.zoom = 1.2;
       this.imgPosX = 0;
       this.imgPosY = 0;

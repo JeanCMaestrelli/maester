@@ -106,16 +106,17 @@
     </div>
 
     <!-- Modal Edição -->
-    <div id="modalEdicao" class="modal modal-fixed-footer">
+    <div id="modalEdicao" class="modal">
       <div class="modal-content modal-edicao-content">
 
+        <!-- Header fixo -->
         <div class="modal-edicao-header">
           <h5 class="center">Editar Dados do Cadastro</h5>
           <div class="divider"></div>
         </div>
 
+        <!-- Body rolável -->
         <div class="modal-edicao-body">
-
           <form id="formEdicao" @submit.prevent="salvarEdicao">
             <div class="row">
                 <!-- Dados principais -->
@@ -335,21 +336,29 @@
             <div class="divider" style="height: 10px; width: 95%; margin: auto;"></div>
             <br/>
 
-            <p class="grey-text">
-              Cadastrado em: {{ $filters.formatarData(edicao.dataCadastro) }}
-            </p>
-            <p class="grey-text">
-              Respondido em: {{ $filters.formatarData(edicao.dataResposta) }}
-            </p>
+            <div class="row">
+              <div class="input-field col s6 grey-text">
+                  Cadastrado em: {{ $filters.formatarData(edicao.dataCadastro) }}
+              </div>
+              <div class="input-field col s6 grey-text">
+                  Respondido em: {{ $filters.formatarData(edicao.dataResposta) }}
+              </div>
+                
+            </div>
+            
 
           </form>
         </div>
 
-        <div class="modal-footer">
-          <button class="btn waves-effect waves-light blue" type="submit" form="formEdicao">Atualizar</button>
+        <!-- Footer fixo -->
+        <div class="footerEdicao">
+          <button class="btn waves-effect waves-light blue" type="submit" form="formEdicao">
+            Atualizar
+          </button>
         </div>
-      </div>  <!-- modal-edicao-body -->
-    </div><!-- modal-content -->
+
+      </div>
+    </div>
 
     <!-- Modal de Imagem -->
     <div id="modalImagem" class="modal modal-imagem">
@@ -831,50 +840,81 @@ export default {
 </script>
 
 <style scoped>
-  
+
+/*#### MODAL EDIÇÃO ####*/
+
+.header-fixed {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 10;
+  padding-bottom: 10px;
+  margin-top: -25px;
+}
+
 /* Sombra suave quando o usuário rolar */
 .modal-edicao-header.sombra {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.253);
   transition: box-shadow .25s ease;
 }
 
-
 /* Impede scroll na modal inteira */
 #modalEdicao.modal {
-  overflow-y: hidden !important;
+  overflow: visible !important; /* antes estava hidden */
 }
 
-
+  
 #modalEdicao .modal-content {
-  overflow-y: hidden !important;
-  padding: 0 !important;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  max-height: 70vh; /* limite, mas permite crescer */
+  padding: 0 !important;
 }
 
-/* Header fixo */
+
 .modal-edicao-header {
   position: sticky;
   top: 0;
-  background: white;
+  background: #fff;
   z-index: 20;
   padding: 20px 24px 10px 24px;
   border-bottom: 1px solid #ddd;
 }
 
-/* Apenas o body rola */
 .modal-edicao-body {
-  overflow-y: auto !important;
+  flex: 1;              /* ocupa espaço entre header e footer */
+  min-height: 0;        /* evita que o flex bloqueie o scroll */
+  overflow-y: auto;     /* ativa rolagem interna */
   padding: 20px 24px;
-  flex: 1;
-  max-height: calc(90vh - 160px); /* ajuste fino */
 }
+
+
+
+.footerEdicao {
+  flex-shrink: 0;       /* impede que o footer cresça */
+  background: #fff;
+  border-top: 1px solid #ddd;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+
+
 
 .modal-edicao-header .divider {
   height: 8px;
   width: 95%;
   margin: 10px auto 0 auto;
+}
+
+
+#modalEdicao .modal-footer {
+  height: auto !important;   /* evita altura gigante */
+  padding: 12px 20px !important;
+  display: flex;
+  justify-content: flex-end; /* botão alinhado à direita */
+  border-top: 1px solid #ddd;
 }
 
 .chip i.right {
@@ -903,6 +943,8 @@ export default {
   transform: scale(1.05);
 }
 
+
+/*#### LANDING ####*/
 .avatar {
   width: 50px;
   height: 50px;
@@ -917,14 +959,7 @@ export default {
   font-size: 18px;
 }
 
-.header-fixed {
-  position: sticky;
-  top: 0;
-  background: #fff;
-  z-index: 10;
-  padding-bottom: 10px;
-  margin-top: -25px;
-}
+/*#### MODAL IMAGEM ####*/
 
 /* Modal de visualização */
 .modal-imagem {
@@ -990,6 +1025,5 @@ export default {
 .imagem-visualizacao:hover {
   transform: scale(1.03);
 }
-
 
 </style>
