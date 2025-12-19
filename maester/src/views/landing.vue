@@ -649,10 +649,15 @@ export default {
       api.loadingOn();
 
       try {
+
+        const agora = new Date();
+        var aux = new Date().toISOString();
+        agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset());// Corrige para o fuso local
+
         const cadastroEditado = {
           ...this.edicao,
           dataCadastro: this.cadastros[this.editandoIndex].dataCadastro,
-          dataResposta: new Date().toISOString(),
+          dataResposta: agora.toISOString(),
           respondido: true
         };
 
@@ -664,6 +669,7 @@ export default {
           return;
         }
 
+        cadastroEditado.dataResposta = aux;
         this.cadastros.splice(this.editandoIndex, 1, cadastroEditado);
 
         M.toast({ html: "Cadastro atualizado!", classes: "blue" });
@@ -671,6 +677,7 @@ export default {
         this.editandoIndex = null;
         const modal = M.Modal.getInstance(document.getElementById("modalEdicao"));
         modal.close();
+
       } catch (error) {
         console.error(error);
         M.toast({ html: "Erro ao salvar edição!", classes: "red" });
@@ -684,7 +691,11 @@ export default {
       api.loadingOn();
 
       try {
-        this.novo.dataCadastro = new Date().toISOString();
+
+        const agora = new Date();
+        agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset());// Corrige para o fuso local
+
+        this.novo.dataCadastro = agora.toISOString();
 
         const response = await api.post("Cadastros", this.novo);
 
@@ -827,7 +838,6 @@ export default {
     },
 
   },
-
   async mounted() {
     this.initMaterializeBase();
     await this.carregarCadastros();
