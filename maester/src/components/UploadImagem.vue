@@ -8,7 +8,7 @@
       <div class="row">
         <!-- Select do tipo -->
         <div class="input-field col s12 m6 l3">
-          <select v-model="tipoSelecionado">
+          <select id="docs" v-model="tipoSelecionado">
             <option value="" disabled>Selecione o tipo</option>
             <option value="RG">RG</option>
             <option value="CPF">CPF</option>
@@ -165,16 +165,22 @@ export default {
 
   
   mounted() {
+const modal = document.getElementById("modalUploadImagem");
 
-    const modal = document.getElementById("modalUploadImagem");
-
-    M.Modal.init(modal, {
-        onOpenEnd: () => this.initMaterialize(),
-        onCloseEnd: () => this.resetarCampos()
-    });
-
-
-    this.initMaterialize();
+  M.Modal.init(modal, {
+    onOpenEnd: () => {
+      // Inicializa o select só depois da modal abrir
+      const elems = document.querySelectorAll('#modalUploadImagem select');
+      M.FormSelect.init(elems, {
+        dropdownOptions: {
+          container: document.body,
+          coverTrigger: false
+        }
+      });
+      M.updateTextFields();
+    },
+    onCloseEnd: () => this.resetarCampos()
+  });
 
   }
 };
@@ -203,4 +209,8 @@ export default {
 .btn-small-upload span {
   line-height: 32px !important;
 }
+.dropdown-content {
+  z-index: 9999 !important; /* garante que o menu fique acima da modal */
+}
+
 </style>

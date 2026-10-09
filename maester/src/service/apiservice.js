@@ -2,7 +2,7 @@ import axios from "axios"
 import { useToast } from "vue-toastification";
 const toast = useToast();
 //DEV
-const Urlb = "https://localhost:44341/api/";
+const Urlb = "https://localhost:7299/api/";
 //const Urlb = "https://localhost:7000/DottiWebAPI/";
 //PRD
 //const Urlb = "http://127.0.0.1:81/DottiWebAPI/";
@@ -69,18 +69,15 @@ export const api = {
             return error.response;
         });
     },
-    postnoheader(endpoint, body){
-        return axiosInstance({
-            method: 'post',
-            url: endpoint,
-            data: body
-        })
-        .then(function (response) {
-            return response;
-        })
-        .catch(function (error) {
-            return error.response;
-        });    
+    postnoheader(endpoint, body, config = {}) {
+    return axiosInstance({
+        method: 'post',
+        url: endpoint,
+        data: body,
+        ...config
+    })
+    .then(response => response)
+    .catch(error => error.response);
     },
     post(endpoint, body){
         return axiosInstance({
@@ -548,6 +545,19 @@ export const api = {
         }
 
         return resultado;
+    },
+    formatCelular(celular) 
+    {
+        // remove tudo que não for número
+        celular = celular.replace(/\D/g, '');
+
+        // separa partes: DDI (55), DDD (41), número
+        const ddi = celular.substring(0, 2);
+        const ddd = celular.substring(2, 4);
+        const parte1 = celular.substring(4, 9);
+        const parte2 = celular.substring(9);
+
+        return `+${ddi} (${ddd}) ${parte1}-${parte2}`;
     }
 
       

@@ -34,7 +34,21 @@ app.config.globalProperties.$filters = {
     });
 
     return `${data} ${hora}`;
+  },
+  formatCelular(celular) 
+  {
+      // remove tudo que não for número
+      celular = celular.replace(/\D/g, '');
+
+      // separa partes: DDI (55), DDD (41), número
+      const ddi = celular.substring(0, 2);
+      const ddd = celular.substring(2, 4);
+      const parte1 = celular.substring(4, 9);
+      const parte2 = celular.substring(9);
+
+      return `+${ddi} (${ddd}) ${parte1}-${parte2}`;
   }
+
 };
 
 app.mount('#app');

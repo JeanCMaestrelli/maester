@@ -7,13 +7,20 @@
         <div class="circle-clipper right"><div class="circle"></div></div>
       </div>
     </div>
-    <p class="grey-text">Carregando mais cadastros...</p>
+    <p class="grey-text">{{ mensagem }}</p>
   </div>
 </template>
 
 <script>
 export default {
-  name: "Preloader"
+  name: "Preloader",
+  props: {
+    mensagem: {
+      type: String,
+      default: "Carregando..." // valor padrão
+    }
+  }
+
 };
 </script>
 

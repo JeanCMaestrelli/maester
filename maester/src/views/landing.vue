@@ -37,6 +37,21 @@
               class="new badge red"
               data-badge-caption="Pendente"
             ></span>
+            <span
+              v-if="item.coleta_Dados && !item.respondido"
+              class="new badge blue"
+              data-badge-caption="Coleta em Andamento"
+            ></span>
+            <span
+              v-else-if="item.coleta_Dados && item.respondido"
+              class="new badge green"
+              data-badge-caption="Coleta Concluída"
+            ></span>
+             <span
+              v-else
+              class="new badge red"
+              data-badge-caption="Coleta Não Iniciada"
+            ></span>
 
             <!-- Avatar -->
             <div class="circle avatar">
@@ -44,13 +59,16 @@
             </div>
 
             <!-- Nome -->
-            <span class="card-title">{{ item.nome }}</span>
+            <span class="card-title">{{ item.nome }} {{ item.sobrenome }}</span>
 
             <!-- Informações -->
             <p><i class="material-icons tiny">email</i> {{ item.email }}</p>
-            <p><i class="material-icons tiny">phone</i> {{ item.celular }}</p>
+            <p><i class="material-icons tiny">phone</i> {{ $filters.formatCelular(item.celular) }}</p>
             <p class="grey-text">
               Cadastrado em: {{ $filters.formatarData(item.dataCadastro) }}
+            </p>
+            <p class="grey-text">
+              Inicio Coleta em: {{ $filters.formatarData(item.data_Inicio_Coleta) }}
             </p>
             <p class="grey-text">
               Respondido em: {{ $filters.formatarData(item.dataResposta) }}
@@ -60,9 +78,8 @@
           <!-- Ações -->
           <div class="card-action">
             <a href="#" @click.prevent="abrirModalEdicao(index)">Editar</a>
-            <a href="#" @click.prevent="removerCadastro(item.id, index)" class="red-text">
-              Excluir
-            </a>
+            <a href="#" @click.prevent="removerCadastro(item.id, index)" class="red-text">Excluir</a>
+            <a v-if="!item.coleta_Dados && !item.respondido" href="#" @click.prevent="iniciarColetaDados(item)" class="green-text">Iniciar</a>
           </div>
         </div>
       </div>
@@ -78,7 +95,12 @@
         <form @submit.prevent="adicionarCadastro">
           <div class="input-field">
             <input v-model="novo.nome" type="text" required />
-            <label>Nome Completo</label>
+            <label>Nome</label>
+          </div>
+
+          <div class="input-field">
+            <input v-model="novo.sobrenome" type="text" required />
+            <label>Sobrenome</label>
           </div>
 
           <div class="input-field">
@@ -92,13 +114,15 @@
               v-mask="'+55 (00) 00000-0000'"
               type="tel"
               required
+              data-mask-keep="true"
             />
             <label>Celular</label>
           </div>
 
           <br>
 
-          <button class="btn waves-effect waves-light right" type="submit">Salvar</button>
+          <button type="submit" class="btn waves-effect waves-light right">Salvar</button>
+
 
           <br /><br />
         </form>
@@ -120,9 +144,13 @@
           <form id="formEdicao" @submit.prevent="salvarEdicao">
             <div class="row">
                 <!-- Dados principais -->
-                <div class="input-field col s12">
+                <div class="input-field col s12 m7 l7">
                   <input v-model="edicao.nome" type="text" required />
-                  <label class="active">Nome Completo</label>
+                  <label class="active">Nome</label>
+                </div>
+                <div class="input-field col s12 m5 l5">
+                  <input v-model="edicao.sobrenome" type="text" required />
+                  <label class="active">Sobrenome</label>
                 </div>
 
                 <div class="input-field col s12 m4 l4">
@@ -145,18 +173,8 @@
                   <label class="active">Data de Nascimento</label>
                 </div>
 
-                <div class="input-field col s12">
-                  <input v-model="edicao.endereco" type="text" required />
-                  <label class="active">Endereço</label>
-                </div>
-
-                <div class="input-field col s12">
-                  <input v-model="edicao.complemento" type="text" />
-                  <label class="active">Complemento</label>
-                </div>
-
                 <div class="input-field col s12 m8 l8">
-                  <input v-model="edicao.email" type="email" required />
+                  <input disabled="" v-model="edicao.email" type="email" required />
                   <label class="active">Email</label>
                 </div>
 
@@ -166,9 +184,46 @@
                     v-mask="'+55 (00) 00000-0000'"
                     type="tel"
                     required
+                    disabled=""
                   />
                   <label class="active">Celular</label>
                 </div>
+
+                <div class="input-field col s12 m3 l3">
+                  <input v-model="edicao.cep" type="text" required v-mask="'00000-000'"/>
+                  <label>CEP</label>
+                </div>
+
+                <div class="input-field col s12 m9 l9">
+                  <input v-model="edicao.rua" type="text" required />
+                  <label>Rua</label>
+                </div>
+
+                <div class="input-field col s12 m3 l3">
+                  <input v-model="edicao.numero" type="text" required />
+                  <label>Número</label>
+                </div>
+
+                <div class="input-field col s12 m9 l9">
+                  <input v-model="edicao.complemento" type="text" />
+                  <label>Complemento</label>
+                </div>
+
+                <div class="input-field col s12 m4 l4">
+                  <input v-model="edicao.bairro" type="text" required />
+                  <label>Bairro</label>
+                </div>
+
+                <div class="input-field col s12 m6 l6">
+                  <input v-model="edicao.cidade" type="text" required />
+                  <label>Cidade</label>
+                </div>
+
+                <div class="input-field col s12 m2 l2">
+                  <input v-model="edicao.estado" type="text" required />
+                  <label>Estado</label>
+                </div>
+
             </div>
           
             
@@ -209,8 +264,6 @@
 
             </div>
           </div>
-          
-
             <br>
 
             <!-- Dependentes -->
@@ -223,16 +276,12 @@
                 <span>Possui Dependentes</span>
               </label>
             </p>
-
             <br>
-
             <div v-if="mostrarDependentes">
-              <h5 class="center">Dependentes</h5>
-              <div class="divider" style="height: 10px; width: 95%; margin: auto;"></div>
-              <br>
+
 
               <div
-                v-for="(dep, i) in edicao.dependentes"
+                v-for="(dep, i) in edicao.lstDependentes"
                 :key="dep.id || i"
                 class="card-panel grey lighten-4"
               >
@@ -346,7 +395,6 @@
                 
             </div>
             
-
           </form>
         </div>
 
@@ -402,8 +450,21 @@ export default {
 
   directives: {
     mask: {
-      mounted(el, binding) {
-        IMask(el, { mask: binding.value });
+        mounted(el, binding, vnode) {
+        const maskOptions = { mask: binding.value };
+        const mask = IMask(el, maskOptions);
+        mask.on('accept', () => {
+          const maskedValue = mask.value;
+          vnode.props['onUpdate:modelValue']?.(maskedValue);
+        });
+      },
+      updated(el, binding, vnode) {
+        const maskOptions = { mask: binding.value };
+        const mask = IMask(el, maskOptions);
+        mask.on('accept', () => {
+          const maskedValue = mask.value;
+          vnode.props['onUpdate:modelValue']?.(maskedValue);
+        });
       }
     }
   },
@@ -413,21 +474,27 @@ export default {
       busca: "",
       mostrarDependentes: false,
       cadastros: [],
-      novo: { id: 0, nome: "", email: "", celular: "", dataCadastro: "" },
+      novo: { id: 0, nome: "jean", sobrenome: "teste", email: "contato@example.invalid", celular: "+5541995150599", dataCadastro: "" },
       edicao: {
-        id: 0,
-        nome: "",
-        rg: "",
-        cpf: "",
-        endereco: "",
-        complemento: "",
-        dataNascimento: "",
-        dependentes: [],
-        email: "",
-        celular: "",
-        dataCadastro: "",
-        dataResposta: ""
-      },
+      id: 0,
+      nome: "",
+      sobrenome: "",
+      rg: "",
+      cpf: "",
+      cep: "",
+      rua: "",
+      numero: "",
+      complemento: "",
+      bairro: "",
+      cidade: "",
+      estado: "",
+      dataNascimento: "",
+      lstDependentes: [],
+      email: "",
+      celular: "",
+      dataCadastro: "",
+      dataResposta: ""
+    },
       editandoIndex: null,
       limite: 6,
       filtroRespondido: "",
@@ -462,6 +529,30 @@ export default {
   },
   methods: {
 
+    validarDocumentos() {
+      // Remove tudo que não for número
+      const rg = (this.edicao.rg || "").replace(/\D/g, "");
+      const cpf = (this.edicao.cpf || "").replace(/\D/g, "");
+      const cep = (this.edicao.cep || "").replace(/\D/g, "");
+
+      // Consistência de dígitos
+      if (rg.length !== 9) {
+        M.toast({ html: "RG deve ter 9 dígitos!", classes: "red" });
+        return false;
+      }
+
+      if (cpf.length !== 11) {
+        M.toast({ html: "CPF deve ter 11 dígitos!", classes: "red" });
+        return false;
+      }
+
+      if (cep.length !== 8) {
+        M.toast({ html: "CEP deve ter 8 dígitos!", classes: "red" });
+        return false;
+      }
+
+      return true; // tudo ok
+    },
     async buscarImagens() {
       if (!this.edicao.id) {
         this.imagens = [];
@@ -547,7 +638,7 @@ export default {
     },
     // ---------- DEPENDENTES ----------
     adicionarDependente() {
-      this.edicao.dependentes.push({
+      this.edicao.lstDependentes.push({
         id: 0,
         nome: "",
         cpf: "",
@@ -563,14 +654,14 @@ export default {
     },
 
     async removerDependente(index) {
-      const dependente = this.edicao.dependentes[index];
+      const dependente = this.edicao.lstDependentes[index];
       if (!dependente) return;
 
       api.loadingOn();
 
       // Se ainda não existe no banco
       if (!dependente.id || dependente.id === 0) {
-        this.edicao.dependentes.splice(index, 1);
+        this.edicao.lstDependentes.splice(index, 1);
         api.loadingOff();
         return;
       }
@@ -584,7 +675,7 @@ export default {
           return;
         }
 
-        this.edicao.dependentes.splice(index, 1);
+        this.edicao.lstDependentes.splice(index, 1);
         M.toast({ html: "Dependente removido!", classes: "green" });
       } catch (error) {
         console.error(error);
@@ -612,18 +703,20 @@ export default {
 
         const cadastro = response.data.data[0];
 
+        cadastro.celular = api.formatCelular(cadastro.celular);
+
         this.edicao = {
           ...cadastro,
           dataNascimento: cadastro.dataNascimento
             ? cadastro.dataNascimento.substring(0, 10)
             : "",
-          dependentes: (cadastro.dependentes || []).map((dep) => ({
+          lstDependentes: (cadastro.lstDependentes || []).map((dep) => ({
             ...dep,
             dataNascimento: dep.dataNascimento ? dep.dataNascimento.substring(0, 10) : ""
           }))
         };
 
-        this.mostrarDependentes = this.edicao.dependentes.length > 0;
+        this.mostrarDependentes = this.edicao.lstDependentes.length > 0;
 
         await this.buscarImagens();
 
@@ -644,7 +737,13 @@ export default {
     },
 
     async salvarEdicao() {
+      
       if (this.editandoIndex === null) return;
+      
+      if (!this.validarDocumentos()) {
+        return; // interrompe se inválido
+      }
+
 
       api.loadingOn();
 
@@ -653,6 +752,8 @@ export default {
         const agora = new Date();
         var aux = new Date().toISOString();
         agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset());// Corrige para o fuso local
+
+        this.edicao.celular = this.edicao.celular.replace(/\D/g, ''); // Remove formatação
 
         const cadastroEditado = {
           ...this.edicao,
@@ -688,6 +789,13 @@ export default {
 
     // ---------- CRUD PRINCIPAL ----------
     async adicionarCadastro() {
+      
+      const celular = (this.novo.celular || "").replace(/\D/g, "");
+      if (celular.length !== 13) {
+        M.toast({ html: "Celular deve ter 13 dígitos (incluindo DDD e código do país)!", classes: "red" });
+        return false;
+      }
+
       api.loadingOn();
 
       try {
@@ -696,6 +804,8 @@ export default {
         agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset());// Corrige para o fuso local
 
         this.novo.dataCadastro = agora.toISOString();
+
+        this.novo.celular = this.novo.celular.replace(/\D/g, ''); // Remove formatação
 
         const response = await api.post("Cadastros", this.novo);
 
@@ -727,8 +837,11 @@ export default {
 
         M.toast({ html: "Cadastro adicionado!", classes: "green" });
 
+        this.carregarCadastros();
+
         const modal = M.Modal.getInstance(document.getElementById("modalCadastro"));
         modal.close();
+
       } catch (error) {
         console.error(error);
         M.toast({ html: "Erro ao comunicar com o servidor!", classes: "red" });
@@ -763,6 +876,45 @@ export default {
       api.loadingOff();
     },
 
+    async iniciarColetaDados(item) {
+
+          if (!confirm("Tem certeza que deseja iniciar a coleta dos dados?")) {
+            return;
+          }
+
+          try 
+          {
+            api.loadingOn();
+            //const webhookUrl = "http://localhost:5678/webhook-test/recebermsg";
+            const webhookUrl = "http://localhost:5678/webhook/recebermsg";
+            // Monta o header Basic Auth (username:password em base64)
+            const basicAuth = btoa("maester:maester");
+
+            const response = await api.postnoheader(webhookUrl, item, {
+              headers: {
+                "Authorization": `Basic ${basicAuth}`,
+                "Content-Type": "application/json"
+              }
+            });
+
+            this.carregarCadastros();
+            api.loadingOff();
+
+            if (response && response.status === 200) {
+              M.toast({ html: "Coleta de dados iniciada com sucesso!", classes: "green" });
+            } else {
+              M.toast({ html: "Erro ao iniciar a coleta de dados", classes: "red" });
+            }
+
+      } catch (error) {
+        this.carregarCadastros();
+        api.loadingOff();
+        console.error("Falha ao enviar item:", error);
+        M.toast({ html: "Erro ao enviar item para a coleta de dados", classes: "red" });
+      }
+      
+    },
+
     // ---------- LISTAGEM / SCROLL ----------
     async handleScroll(event) {
       const el = event.target;
@@ -782,7 +934,7 @@ export default {
         const response = await api.get("Cadastros");
         this.cadastros = response.data.data || [];
       } catch (error) {
-        console.error(error);
+        console.log(error);
         M.toast({ html: "Erro ao carregar cadastros", classes: "red" });
       } finally {
         api.loadingOff();
@@ -793,6 +945,14 @@ export default {
     initMaterializeForm() {
       M.updateTextFields();
       M.FormSelect.init(document.querySelectorAll("select"));
+
+      // Reaplica máscara nos inputs com v-mask
+      this.$nextTick(() => {
+        document.querySelectorAll("[v-mask]").forEach((el) => {
+          const maskOptions = { mask: el.getAttribute("v-mask").replace(/'/g, "") };
+          IMask(el, maskOptions);
+        });
+      });
     },
 
     initMaterializeBase() {
